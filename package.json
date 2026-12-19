@@ -1,0 +1,21 @@
+{
+  "name": "dragon-memory",
+  "version": "0.1.0-beta.1",
+  "description": "Local project handoffs, task history and an offline board for AI coding sessions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --no-warnings --test --test-concurrency=1 test/core.test.mjs test/recovery.test.mjs",
+    "demo": "node --no-warnings test/demo.mjs",
+    "check:release": "node --no-warnings test/check-release.mjs"
+  },
+  "license": "MIT",
+  "contributors": [
+    "大肥龙",
+    "大肥鱼",
+    "MT"
+  ]
+}

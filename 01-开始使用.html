@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>第一次使用 · Dragon Memory</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#182342;--sub:#505e75;--blue:#3045be;--line:#dce2ed}
+body{margin:0;background:#f6f7fb;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1080px,92%);margin:auto}
+header,.brand,.prompt,footer{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between;flex-wrap:wrap;color:var(--sub);font-size:13px}
+header{padding:24px 0 19px}
+.brand{font-size:19px;font-weight:720;letter-spacing:-.03em;color:var(--ink)}
+a{color:var(--blue);text-underline-offset:4px}
+:focus-visible{outline:3px solid #6883ff;outline-offset:3px}
+.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;background:radial-gradient(ellipse at 15% 160%,#455ac9,transparent 63%),linear-gradient(115deg,#19214c,#233a75);border-radius:19px;color:white;padding:28px 38px}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1{font-size:clamp(27px,3.3vw,37px);line-height:1.35;letter-spacing:.025em}
+.intro p{margin:8px 0 18px;color:#e0e6fd}
+.demo{display:inline-flex;align-items:center;gap:16px;background:#99efda;border-radius:9px;color:#10334b;font-weight:650;padding:9px 18px;text-decoration:none}
+.demo:hover{background:#d0fff2}
+.story{border-left:1px solid #ffffff40;padding-left:32px;display:grid;gap:13px}
+.story div{display:grid;grid-template-columns:72px 1fr;align-items:baseline;gap:10px}
+.story b{color:#a5f3e0;font-size:13px}
+.story span{font-size:15px;line-height:1.6}
+.columns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:34px;padding:26px 0}
+section,aside{min-width:0}
+h2{font-size:21px;margin-bottom:12px}
+h3{font-size:16px}
+code{font:600 .94em/1.6 Consolas,monospace;color:#273e99;overflow-wrap:anywhere}
+ol{list-style:none;padding:0}
+li{position:relative;padding:0 0 24px 44px}
+li:last-child{padding-bottom:0}
+li:not(:last-child)::before{content:"";position:absolute;left:14px;top:33px;bottom:4px;border-left:1px solid #c8d1eb}
+.num{position:absolute;left:0;top:0;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#e1e7ff;color:var(--blue);font-weight:700}
+li p{margin-top:4px;color:var(--sub)}
+.prompt{background:white;justify-content:space-between;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-top:10px;gap:14px;font-size:14px}
+.prompt span{user-select:all}
+button{flex:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:#eef1ff;border:0;border-radius:7px;color:#2d43ab;font:inherit;font-weight:600;font-size:13px;padding:9px 12px}
+button:hover{background:#dce4ff}
+.feedback{font-size:13px;color:var(--blue);margin-top:4px}
+aside{border:1px solid var(--line);border-radius:16px;background:#fff;padding:20px 24px;align-self:start}
+aside h2{font-size:18px}
+dl{display:grid;gap:11px}
+dl div{display:grid;grid-template-columns:116px 1fr;gap:9px;font-size:14px;line-height:1.58}
+dd,details p{color:var(--sub)}
+dt code{font-size:14px}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px}
+details:first-of-type{margin-top:18px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:7px 0 4px}
+footer{padding:16px 0 28px;border-top:1px solid var(--line)}
+footer span{max-width:78%}
+@media(max-width:830px){.columns{grid-template-columns:1fr;gap:24px}.intro{grid-template-columns:1fr;padding:24px;gap:20px}.story{border:none;border-top:1px solid #ffffff40;padding:14px 0 0;gap:7px}.story div{grid-template-columns:64px 1fr}footer span{max-width:none}}
+@media(max-width:520px){.intro{padding:19px}.story span{font-size:14px}header{padding:18px 0 14px}.brand{font-size:16px}.brand svg{width:30px;height:30px}header>span{font-size:12px}li{padding-left:37px}.prompt{align-items:flex-start;flex-direction:column;gap:8px}aside{padding:17px}dl div{grid-template-columns:1fr;gap:1px}button{align-self:flex-end}.columns{padding-top:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#3045be"/><path d="M9 9h8a9 9 0 0 1 0 18H9V16h7a2 2 0 0 1 0 4h-3" fill="none" stroke="white" stroke-linejoin="round" stroke-width="3"/><circle cx="26" cy="10" r="3.5" fill="#8ce8cc"/></svg>Dragon Memory</div>
+ <span>Windows 入门</span>
+</header>
+<section class="intro">
+ <div>
+  <h1>换个会话，接着做。</h1>
+  <p>用虚构的相册项目试试交接效果，无需安装。</p>
+  <a class="demo" href="./Demo.html">打开离线演示 <span aria-hidden="true">→</span></a>
+ </div>
+ <div class="story" aria-label="交接示例">
+  <div><b>上次做到</b><span>已导出 30 张照片，文件名带空格也能正常保存。</span></div>
+  <div><b>还有什么</b><span>中文路径没有测过。</span></div>
+  <div><b>下次接手</b><span>选一组中文文件名的照片，核对导出后的拍摄日期。</span></div>
+ </div>
+</section>
+<div class="columns">
+ <section>
+  <h2>用自己的项目试一次</h2>
+  <ol>
+   <li><span class="num">1</span><h3>解压后，双击 <code>Install.cmd</code></h3>
+    <p>选择你平时在助手里打开的项目文件夹，插件单独放在项目外。看到“安装完成”后，在该项目开一个新会话。</p>
+   </li>
+   <li><span class="num">2</span><h3>做完一件事，留一条交接</h3>
+    <p>新项目还没有记录。和助手一起完成一小步，再把这句话发给它。</p>
+    <div class="prompt"><span>请用 Dragon Memory 记下刚完成的工作、验证结果、没测的部分和下一步。保存后打开项目看板。</span></div>
+   </li>
+   <li><span class="num">3</span><h3>在同一个项目换个会话</h3>
+    <p>先看看新会话能不能说对进度。核对无误后，再说“继续”。</p>
+    <div class="prompt"><span>请读 Dragon Memory 交接，告诉我进度和未验证的部分。先别改文件。</span></div>
+   </li>
+  </ol>
+ </section>
+ <aside>
+  <h2>以后想做什么？</h2>
+  <dl>
+   <div><dt><code>Check.cmd</code></dt><dd>检查安装和看板。选同一个项目文件夹。</dd></div>
+   <div><dt><code>Update.cmd</code></dt><dd>从新版解压包运行，选择原项目，保留记录。</dd></div>
+   <div><dt><code>Recover.cmd</code></dt><dd>检查后按提示恢复中断的更新。</dd></div>
+   <div><dt><code>Uninstall.cmd</code></dt><dd>停用并保留记录。再用 <code>Install.cmd</code> 恢复。</dd></div>
+  </dl>
+  <details><summary>我的项目看板在哪？</summary><p>打开项目文件夹内的 <code>.dragon-memory/board.html</code>。助手写入后刷新页面。<code>Demo.html</code> 只显示示例。</p></details>
+  <details id="recovery"><summary>上次更新被打断了怎么办？</summary>
+   <p>先用 <code>Check.cmd</code> 选原项目。维护还在运行就等它结束。请保留锁和临时文件。</p>
+   <p>提示可续完更新时，用同版 <code>Recover.cmd</code> 选原项目。它会先保存一份含明文记录的本地副本。</p>
+   <p>若只能恢复副本，确认维护结束后，双击 <code>Recover.cmd</code>，依次选原项目和项目外的空文件夹。副本只含记录和工具，源码留在原项目。</p>
+  </details>
+  <details><summary>提示缺少 Node.js 或读不到记录</summary><p>需要 Node.js 24 或更高版本。脚本也会尝试本机已有的 Codex 运行时。若已装好，先用 <code>Check.cmd</code> 核对项目。让能执行本地命令的助手按 <code>.dragon-memory/app/guide.md</code> 的“Windows 运行环境”读取简报。</p></details>
+  <details><summary>安装会改动哪些文件？</summary><p>在项目的 <code>AGENTS.md</code> 里增加交接说明，在 <code>.dragon-memory/</code> 保存程序、记录与看板。维护前请等写入结束，备份这个目录、项目说明和引用文档。</p></details>
+ </aside>
+</div>
+<footer><span>只在信任的项目里使用。记录以明文保存在项目中，助手读到的内容会进入对话。这个页面不会自动执行命令或发送消息。</span><a href="./README.md">完整说明</a></footer>
+</main>
+<script>
+for(const [i,box] of [...document.querySelectorAll('.prompt')].entries()){
+ const text=box.querySelector('span'),btn=document.createElement('button'),status=document.createElement('div')
+ status.className='feedback'
+ status.setAttribute('role','status')
+ btn.textContent='复制'
+ btn.setAttribute('aria-label',i?'复制接手提示':'复制保存提示')
+ btn.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(text.textContent)
+   status.textContent='已复制，请粘贴到'+(i?'新会话。':'刚才的项目聊天。')
+  }catch{
+   const selection=getSelection()
+   selection.selectAllChildren(text)
+   status.textContent='浏览器未允许复制。请手动复制已选文字。'
+  }
+ }
+ box.append(btn)
+ box.after(status)
+}
+</script>
+</body>
+</html>

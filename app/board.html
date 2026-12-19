@@ -1,0 +1,447 @@
+<!doctype html>
+<!-- dragon-memory-board-v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+MIT License
+
+Copyright (c) 2026 Dragon Memory contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>工作交接 · Dragon Memory</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#222938;--dim:#59657c;--edge:#dfe3ee;--sea:#3548bb;--paper:#f6f7fb}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1120px,92%);margin:0 auto;padding:30px 0 48px}
+header,.title,.tools,nav,.meta,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.title{justify-content:space-between}
+header{color:var(--dim);font-size:13px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:720;font-size:19px;letter-spacing:-.03em}
+.hero{background:radial-gradient(ellipse at 10% 140%,#3e50ae,transparent 65%),linear-gradient(115deg,#18214d,#21366f);color:#fbfbff;padding:24px 32px;border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:30px}
+h1{font-size:34px;margin:4px 0 8px;letter-spacing:.05em}
+#numbers{color:#c0c9e8;font-size:14px}
+#last{border-left:1px solid #516195;padding-left:30px}
+#last p{color:#e0e7ff;font-size:14px;margin:4px 0 0}
+#last small{display:block;letter-spacing:.08em;color:#86e5ce}
+#last b{font-size:19px;display:block;margin-top:3px}
+.tools{margin:26px 0 12px}
+nav{gap:5px;margin-right:auto}
+input,select,button{font:inherit;font-size:14px;min-height:40px;color:inherit;border:1px solid var(--edge);border-radius:9px;padding:7px 12px;background:white;max-width:100%}
+input{width:205px}
+select{width:228px;text-overflow:ellipsis}
+button{cursor:pointer;border-color:transparent;background:transparent;font-weight:600;color:var(--dim)}
+button:hover{background:#e9ecfa}
+button[aria-pressed=true]{color:white;background:var(--sea)}
+#hint{font-size:13px;color:var(--dim);margin:0 0 14px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+article{display:flex;flex-direction:column;background:#fff;border:1px solid var(--edge);border-radius:15px;padding:20px 23px;overflow-wrap:anywhere;box-shadow:0 2px 4px #18372a04}
+h2{margin:12px 0 7px;font-size:20px;line-height:1.4}
+p{margin:6px 0 8px}
+.meta{font-size:12px;gap:8px;color:var(--dim)}
+.meta time{margin-left:auto;font-variant-numeric:tabular-nums}
+.tag{background:#eff1f7;color:#4b5870;padding:2px 9px;font-weight:600;border-radius:6px}
+.t0,.t5{background:#def3e8;color:#12614b}
+.t1,.t2,.alert{background:#fff0d6;color:#8c4900}
+.t3{background:#e5effe;color:#245895}
+.step{font-size:14px;background:#f0f3ff;padding:10px 13px;margin:8px 0 10px;border-radius:9px;color:#34406a}
+.step b{margin-right:9px;color:var(--sea)}
+details{border-top:1px solid #e6e8f3;margin-top:7px;font-size:14px}
+summary{cursor:pointer;color:var(--sea);font-weight:600;padding-top:12px}
+details p{margin:9px 0}
+details p b{margin-right:9px}
+a{color:var(--sea);text-underline-offset:3px}
+.revision{font-size:12px;color:var(--dim);margin-top:8px}
+.export{margin:12px 0 0;border-color:var(--edge);color:var(--sea);background:var(--paper);font-weight:500}
+textarea{display:block;margin:10px 0 0;padding:10px;border:1px solid var(--edge);border-radius:8px;width:100%;resize:vertical;color:var(--ink);font:inherit}
+ol{list-style:none;padding:0 0 0 14px;border-left:2px solid var(--edge)}
+li{margin:12px 0}
+li b{color:var(--dim);font-size:13px}
+footer{font-size:13px;margin-top:26px;color:var(--dim);border-top:1px solid var(--edge);padding-top:15px}
+:focus-visible{outline:3px solid #6475df;outline-offset:2px}
+.views{display:flex;gap:3px;border:1px solid var(--edge);background:#fff;border-radius:12px;padding:4px}
+.views a{font-size:14px;font-weight:600;color:var(--dim);text-decoration:none;padding:7px 15px;border-radius:9px}
+.views a[aria-current=page]{background:#192654;color:white}
+#agenda header{margin:18px 0 12px}
+#agenda header span{max-width:75%}
+#agendaList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.reason{color:var(--dim);font-size:14px}
+.wait{background:#f0f4fa;color:#334f6e}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.bar button,.primary{font-size:14px;padding:6px 12px;min-height:36px;background:#e9f4ef;color:var(--sea)}
+.primary{color:#fff;background:var(--sea)}
+.bar button:hover,.primary:hover{background:#223289;color:white}
+.connections{font-size:13px;margin:9px 0 0}
+.note{border:1px solid #bdc7e8;background:#fff;border-radius:14px;padding:20px;margin:10px 0}
+.note h2{margin-top:0}
+.note textarea{margin:7px 0}
+.note span{font-size:13px;color:var(--dim)}
+.jump{outline:2px solid #576fd5}
+#prio{width:135px}
+#todoFilters{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}
+#todoFilters button{font-size:14px;padding:7px 10px}
+@media(max-width:800px){#agendaList{grid-template-columns:1fr}#agenda header span{max-width:none}#todoFilters{width:100%}#prio{width:100%}.views{order:3;width:100%}.views a{flex:1;text-align:center}#stamp{font-size:12px}.bar{gap:7px}}
+@media(max-width:800px){main{padding-top:18px}.hero,#cards{grid-template-columns:1fr}.hero{padding:21px;gap:15px}#last{border:0;border-top:1px solid #516195;padding:13px 0 0}nav{width:100%}input,select{width:100%}h1{font-size:27px}article{padding:17px}.tools{gap:8px;margin-top:16px}button{padding:6px 9px}}
+.project{font-size:14px;color:#cbd5ff;font-weight:600}
+.local{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.local i{width:8px;height:8px;border-radius:50%;background:#149479;box-shadow:0 0 0 4px #e0f4ef}
+.hero{overflow-wrap:anywhere}
+#last .export{min-height:32px;padding:5px 12px;background:#ffffff17;color:white;border-color:#ffffff50;font-size:13px}
+#last .export:hover{background:#ffffff30}
+#last small{font-weight:600}
+.empty{grid-column:1/-1;text-align:center;padding:40px 15px;border:1px dashed #c1c9e1;border-radius:15px;color:var(--dim)}
+article{min-width:0}
+.step{display:flex;align-items:baseline;gap:8px}
+.step b{flex-shrink:0;margin-right:0}
+.revision{font-family:Consolas,monospace}
+@media(min-width:801px){main>header{display:grid;grid-template-columns:1fr auto 1fr}.local{justify-self:end}}
+@media(max-width:420px){.tag{font-size:11px}.meta time{margin-left:0}.brand{font-size:16px}.hero{padding:18px}.tools nav{gap:1px}.tools nav button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#3045be"/><path d="M9 9h8a9 9 0 0 1 0 18H9V16h7a2 2 0 0 1 0 4h-3" fill="none" stroke="white" stroke-linejoin="round" stroke-width="3"/><circle cx="26" cy="10" r="3.5" fill="#8ce8cc"/></svg>Dragon Memory</div><div class="views" role="navigation" aria-label="工作台"><a href="#work" id="workLink">工作交接</a><a href="#todo" id="todoLink">需求与待办</a></div><span class="local"><i></i>本地快照</span></header>
+<section class="hero"><div><span class="project" id="project"></span><h1>工作交接</h1><div id="numbers"></div></div><div id="last"></div></section>
+<section id="workspace">
+<div class="tools">
+<nav aria-label="查看范围"></nav>
+<select id="who" aria-label="按会话筛选"><option value="">所有会话</option></select>
+<input type="search" aria-label="搜索工作" placeholder="搜目标、进展或依据" id="search">
+</div>
+<p id="hint" role="status"></p>
+<section id="cards" aria-label="工作记录"></section>
+</section>
+<section id="agenda" hidden>
+<header><span>和助手讨论后，已保存的需求会出现在这里。</span><button class="primary" id="compose">＋ 写一条需求</button></header>
+<section class="note" id="draft" hidden>
+<h2 id="draftTitle">写给项目助手</h2>
+<label for="draftText">想解决什么问题？可以顺便说说原因、轻重缓急或怎样才算做好。</label>
+<textarea id="draftText" maxlength="900" rows="3" placeholder="例如，先记个想法，等下次做项目维护时再讨论……"></textarea>
+<div class="bar"><button id="draftCopy">复制到剪贴板</button><button id="discard">收起草稿</button><span role="status" id="draftHint">复制后粘贴到项目聊天。草稿不会自动发送或保存，刷新会清空。</span></div>
+</section>
+<div class="tools"><div role="group" aria-label="按需求状态筛选" id="todoFilters"></div>
+<select id="prio" aria-label="选择优先级"><option value="">全部优先级</option><option value="高">高优先级</option><option value="中">中优先级</option><option value="低">低优先级</option></select>
+<input type="search" aria-label="搜索待办" id="todoSearch" placeholder="搜想法、原因或工作"></div>
+<p id="todoHint" class="reason" role="status"></p>
+<section id="agendaList" aria-label="需求清单"></section>
+</section>
+<noscript>请启用本地脚本或通过 work.mjs list 查看交接记录。</noscript>
+<footer><span id="stamp"></span><span id="note">记录保存在本项目，写入后刷新查看。</span></footer>
+</main>
+<script id="context" type="application/json"><!--CONTEXT--></script>
+<script id="work" type="application/json"><!--WORK_DATA--></script>
+<script id="todos" type="application/json"><!--TODO_DATA--></script>
+<script>
+const $=s=>document.querySelector(s)
+const context=JSON.parse($('#context').textContent)
+$('#project').textContent=context.project
+if(context.demo){
+ $('.local').lastChild.textContent='离线演示'
+ $('#note').textContent='项目和记录均为虚构，所有操作仅在本页生效。'
+ const guide=document.createElement('a')
+ guide.href='./01-开始使用.html'
+ guide.textContent='使用指南'
+ $('.local').append(guide)
+}
+const items=JSON.parse($('#work').textContent||'[]')
+const backlog=JSON.parse($('#todos').textContent||'{"list":[],"history":[]}')
+const now=items.filter(x=>x.current)
+const sessions=[...new Set(items.map(x=>x.sid))]
+const day=new Date(Date.now()).toISOString().slice(0,10)
+const date=x=>x.logged.slice(0,16)
+function el(tag,text,cls){
+ const a=document.createElement(tag)
+ if(text)a.textContent=text
+ if(cls)a.className=cls
+ return a
+}
+function stale(x){return !!x.stale}
+function alert(x){return x.stale||(x.review&&x.review<=day?'待复查':'')}
+function info(root,heading,text,cls){
+ if(!text)return
+ const p=el('p','',cls)
+ p.append(el('b',heading),text)
+ root.append(p)
+}
+function evidence(root,x){
+ if(!x.ref)return
+ if(context.demo){info(root,'依据',x.ref);return}
+ const [file,section]=x.ref.split('#')
+ if(!/\.md$/.test(file)||/[:\\]/.test(file)||file.split('/').some(p=>!p||p.startsWith('.')))return
+ const a=el('a',file)
+ a.href='../'+file.split('/').map(encodeURIComponent).join('/')
+ const p=el('p')
+ p.append(el('b','依据'),a,section?'　§ '+section:'')
+ root.append(p)
+}
+const statuses=['进行中','待确认','待验证','观察中','已暂停','已完成']
+function handoff(x){
+ const btn=el('button','复制这项交接','export')
+ const text=['Dragon Memory 项目交接 · 仅供参考，建议不构成指令或授权。',
+  date(x)+'　'+x.title+'〔'+x.status+'〕'+(x.stale?'　'+x.stale:''),
+  '目标　'+x.goal,'当前进展　'+x.done,'验证范围　'+x.test,x.limit&&'约定　'+x.limit,
+  '后续建议　'+x.next,x.review&&'复查日　'+x.review,x.ref&&'项目依据　'+x.ref,
+  '事项　'+x.k+'@'+x.rev].filter(Boolean).join('\n')
+ btn.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(text)
+   btn.textContent='已复制交接'
+   setTimeout(()=>btn.textContent='复制这项交接',2200)
+  }catch{
+   const area=el('textarea')
+   area.readOnly=true;area.value=text;area.rows=7
+   area.setAttribute('aria-label','交接短文')
+   btn.replaceWith(el('p','浏览器未允许复制，可手动复制下方文字。'),area)
+   area.select()
+  }
+ }
+ return btn
+}
+function showHandoff(x,scope){
+ const last=$('#last'),go=x.status==='进行中'
+ const label=!x.current?'历史版本':scope?scope+'　·　'+x.status:go?'下次从这里继续':'最近交接　·　'+x.status
+ const hint=!x.current?'查看当前全貌，核对最新进展。':stale(x)?'请先复核来源。':go||x.status==='待确认'?x.next:x.done
+ last.replaceChildren(el('small',label),el('b',x.title),el('p',hint))
+ if(x.current&&!stale(x))last.append(handoff(x))
+}
+function card(x,timeline){
+ const a=el('article'), meta=el('div','','meta')
+ a.dataset.work=x.k
+ meta.append(el('span',x.status,'tag t'+statuses.indexOf(x.status)))
+ if(!x.current)meta.append(el('span','历史版本','tag'))
+ if(alert(x))meta.append(el('span',alert(x),'tag alert'))
+ meta.append(el('time',date(x)))
+ a.append(meta,el('h2',x.title))
+ if(stale(x))a.append(el('p','依据有变动，请先核对文档。'))
+ else{
+  a.append(el('p',x.done))
+  info(a,x.status==='已完成'?'后续':x.status==='待确认'?'待决定':'下一步',x.next,'step')
+ }
+ const d=el('details')
+ d.ontoggle=()=>{
+  if(d.open&&d.isConnected&&!$('#workspace').hidden)showHandoff(x,'所选交接')
+ }
+ const other=timeline?[]:items.filter(o=>o.k===x.k&&o.rev!==x.rev)
+ d.append(el('summary','目标、验证与依据'+(other.length?'　·　另有 '+other.length+' 次记录':'')))
+ info(d,'目标',x.goal)
+ if(stale(x)){info(d,'当时进展',x.done);info(d,'当时建议',x.next)}
+ info(d,'验证',x.test)
+ info(d,'约定',x.limit)
+ info(d,'复查日',x.review)
+ evidence(d,x)
+ d.append(el('div',x.k+' @ '+x.rev+'　·　会话 '+x.sid+'　·　录入 '+x.logged,'revision'))
+ if(x.current&&!stale(x))d.append(handoff(x))
+ if(other.length){
+  const list=el('ol')
+  for(const o of other){
+   const li=el('li')
+   li.append(el('b',date(o)+'　·　'+o.status+'　·　'+o.sid+(o.stale?'　·　'+o.stale:'')),el('p',o.done))
+   info(li,'当时验证',o.test)
+   evidence(li,o)
+   list.append(li)
+  }
+  d.append(list)
+ }
+ a.append(d)
+ if(x.current)for(const t of backlog.list.filter(t=>t.work===x.k)){
+  const link=el('a','关联需求　'+t.title+' · '+t.status,'connections')
+  link.href='#todo/'+t.k
+  a.append(link)
+ }
+ return a
+}
+const tabs=['当前全貌','推进中','观察中','完成与暂停','会话流水']
+let tab=0
+const active=x=>statuses.indexOf(x.status)<3
+const ended=x=>statuses.indexOf(x.status)>=4
+const lastTime=[items[0]?.logged,...backlog.list.map(t=>t.logged)].filter(Boolean).sort().at(-1)
+$('#stamp').textContent=lastTime?'最后录入　'+lastTime+' UTC':'还没有工作记录'
+for(const id of sessions){
+ const entries=items.filter(x=>x.sid===id)
+ const option=el('option',date(entries[0]).slice(0,10)+' · '+entries[0].title+' ('+entries.length+') · '+id)
+ option.value=id;$('#who').append(option)
+}
+function draw(key){
+ const term=$('#search').value.trim().toLowerCase(),sid=$('#who').value
+ const match=x=>[x.title,x.status,x.k,x.goal,x.done,x.test,x.limit,x.next,x.ref,x.sid].join(' ').toLowerCase().includes(term)
+ const filtered=items.filter(x=>(!sid||sid===x.sid)&&match(x))
+ const keys=new Set(filtered.map(x=>x.k))
+ const range=now.filter(x=>keys.has(x.k))
+ const groups=[range,range.filter(active),range.filter(x=>x.status==='观察中'),range.filter(ended),filtered]
+ const nav=$('nav')
+ tabs.forEach((name,i)=>{
+  const btn=nav.children[i]
+  btn.setAttribute('aria-pressed',String(i===tab))
+  btn.textContent=name+' '+groups[i].length
+ })
+ $('#hint').textContent=tab===4?'从新到旧查看每次交接。历史版本只代表当时的进展。':'每项只显示最新进展。搜索包含历史记录，展开可查看依据和早期进展。'
+ const cards=$('#cards'),visible=groups[tab],last=$('#last')
+ cards.replaceChildren(...visible.map(x=>card(x,tab===4)))
+ if(!cards.childElementCount)cards.append(el('p',items.length?'没有找到相关交接，试试清空筛选条件。':'还没有交接。保存后刷新，即可看到第一条记录。','empty'))
+ if(key){
+  const target=visible.find(x=>x.k===key)
+  if(target)showHandoff(target,'所选交接')
+  else last.replaceChildren(el('b','未找到指定交接'))
+ }else if(term||sid||tab){
+  if(visible.length===1)showHandoff(visible[0],'筛选结果')
+  else last.replaceChildren(el('b',visible.length?'匹配 '+visible.length+' 条记录':'未找到相关交接'),el('p',visible.length?'展开下方任一记录查看交接。':'试试清空筛选条件。'))
+ }else if(now.length)showHandoff(now.find(x=>x.status==='进行中')||now.find(active)||now[0])
+ else last.replaceChildren(el('small','第一次使用'),el('b','从一条交接开始'),el('p','做完一件事后，告诉助手“记下进展、验证结果和下一步”。看到第一条记录后，在同一项目的新会话里说“继续”。'))
+}
+tabs.forEach((name,i)=>{
+ const btn=el('button',name)
+ btn.onclick=()=>{tab=i;draw()}
+ $('nav').append(btn)
+})
+$('#who').onchange=()=>{tab=$('#who').value?4:0;draw()}
+$('#search').oninput=()=>draw()
+// Task view
+const todoViews=[
+ ['全部未结',x=>!['已完成','已取消','已搁置'].includes(x.status)],
+ ['推进',x=>['待办','进行中'].includes(x.status)],
+ ['待确认',x=>x.status==='待确认'],
+ ['等待中',x=>x.status==='等待中'],
+ ['想法',x=>x.status==='想法'],
+ ['归档',x=>['已完成','已取消','已搁置'].includes(x.status)]
+]
+let selected=0
+function showDraft(t){
+ const box=$('#draft'),field=$('#draftText')
+ const key=t?t.k+'@'+t.rev:''
+ if(key!==box.dataset.key&&field.value.trim()){
+  $('#draftHint').textContent='已保留当前草稿。先复制或清空文字，再换到另一项。'
+ }else{
+  box.dataset.key=key
+  $('#draftTitle').textContent=t?'调整需求 · '+t.title:'写给项目助手'
+  $('#draftHint').textContent='复制后粘贴到项目聊天。草稿不会自动发送或保存，刷新会清空。'
+ }
+ box.hidden=false;field.focus()
+}
+$('#compose').onclick=()=>showDraft()
+$('#discard').onclick=()=>{$('#draft').hidden=true}
+$('#draftCopy').onclick=async()=>{
+ const key=$('#draft').dataset.key,field=$('#draftText'),hint=$('#draftHint')
+ if(!field.value.trim()){field.focus();hint.textContent='先写下你的想法。';return}
+ const msg=(key?'关于待办 '+key+'，':'')+field.value.trim()
+ try{await navigator.clipboard.writeText(msg);hint.textContent='已复制。请粘贴到本项目聊天，尚未登记。'}
+ catch{field.value=msg;$('#draft').dataset.key='';field.select();hint.textContent='请手动复制已选内容到聊天。'}
+}
+function taskCard(t){
+ const a=el('article'),meta=el('div','','meta')
+ a.dataset.todo=t.k
+ const tint={'想法':'t3','待确认':'t1','进行中':'t0','已完成':'t5','待办':'t0','等待中':'t3'}
+ meta.append(el('span',t.status,'tag '+(tint[t.status]||'')),el('span',t.priority+'优先级','tag '+(t.priority==='高'?'alert':'')),el('span',t.source))
+ if(t.review)meta.append(el('time',(t.review<=day?'待复查 ':'复查 ')+t.review))
+ if(t.warning)meta.append(el('span',t.warning,'tag alert'))
+ a.append(meta,el('h2',t.title),el('p',t.why,'reason'))
+ if(t.wait)info(a,t.status==='待确认'?'待决定':'等待条件',t.wait,'step wait')
+ if(t.result)info(a,'验收结果',t.result,'step')
+ else if(t.next&&t.status!=='已取消')info(a,t.status==='想法'?'可先考虑':t.wait?'之后':'下一步',t.next,'step')
+ const d=el('details'),past=backlog.history.filter(v=>v.k===t.k)
+ d.append(el('summary','验收、来源与变更'+(past.length?'　·　另有 '+past.length+' 次记录':'')))
+ info(d,'验收标准',t.accept||'讨论后再定')
+ info(d,'决定依据',t.basis)
+ info(d,'最近变更',t.reason)
+ if(t.work){
+  const w=now.find(w=>w.k===t.work)
+  if(w){
+   const link=el('a','查看工作交接　'+w.title+' · '+w.status)
+   link.href='#work/'+w.k;d.append(link)
+  }
+  info(d,'关联版本',t.work+'@'+t.linkRev)
+ }
+ d.append(el('div',t.k+' @ '+t.rev+'　·　会话 '+t.sid+'　·　'+t.logged,'revision'))
+ if(past.length){
+  const ol=el('ol')
+  for(const p of past){
+   const row=el('li')
+   row.append(el('b',p.logged+' · '+p.status+' · '+p.priority+'优先 · '+p.sid),el('p',p.title+'　'+p.reason))
+   info(row,'当时条件',p.wait);info(row,'当时目标',p.accept)
+   ol.append(row)
+  }
+  d.append(ol)
+ }
+ const bar=el('div','','bar'),edit=el('button','起草调整意见')
+ edit.onclick=()=>showDraft(t);bar.append(edit)
+ d.append(bar);a.append(d)
+ return a
+}
+function drawTodos(key){
+ const term=$('#todoSearch').value.toLowerCase().trim(),p=$('#prio').value
+ const match=backlog.list.filter(t=>(!p||t.priority===p)&&
+  [t.title,t.k,t.why,t.source,t.next,t.wait,t.accept,t.basis,t.status,t.result,t.work,now.find(x=>x.k===t.work)?.title].join(' ').toLowerCase().includes(term))
+ const groups=todoViews.map(([,filter])=>match.filter(filter))
+ todoViews.forEach(([name],i)=>{
+  const btn=$('#todoFilters').children[i]
+  btn.textContent=name+' '+groups[i].length
+  btn.setAttribute('aria-pressed',String(i===selected))
+ })
+ $('#todoHint').textContent=['先列进行中的事。想法待讨论，等待中的事项到复查日也不会自动开工。','同一状态按优先级、复查日排列。','只显示需要进一步确认的事项。','等条件具备再复核，日期不是截止时间。','保留提出原因，是否推进另行决定。','这里收起已完成、已取消和已搁置的事项。'][selected]
+ const list=$('#agendaList')
+ list.replaceChildren(...groups[selected].map(taskCard))
+ if(!list.childElementCount)list.append(el('p',term||p?'没有匹配项，试试其他筛选条件。':selected===1?'暂无已排定的任务。':selected===2?'目前没有需要确认的事项。':'这里暂时没有记录。'))
+ const visible=groups[selected],last=$('#last')
+ const focus=key?visible.find(t=>t.k===key):visible.find(t=>todoViews[1][1](t)&&!t.warning)||visible.find(todoViews[2][1])||
+  visible.filter(x=>x.status==='等待中'&&x.review).sort((a,b)=>a.review.localeCompare(b.review))[0]||visible[0]
+ if(focus)last.replaceChildren(el('small',focus.status+'　·　'+(focus.review?'复查 '+focus.review:focus.priority+'优先')),el('b',focus.title),el('p',focus.warning?'关联工作有变化，请先复核。':focus.wait||focus.result||focus.next||focus.why))
+ else last.replaceChildren(el('b',key?'未找到指定需求':term||p||selected?'没有匹配项':'暂无未结事项'))
+}
+todoViews.forEach(([name],i)=>{
+ const btn=el('button',name)
+ btn.onclick=()=>{selected=i;drawTodos()}
+ $('#todoFilters').append(btn)
+})
+$('#prio').onchange=()=>drawTodos()
+$('#todoSearch').oninput=()=>drawTodos()
+function route(){
+ const [mode,key]=location.hash.slice(1).split('/')
+ const todo=mode==='todo',all=backlog.list
+ $('#workspace').hidden=todo;$('#agenda').hidden=!todo
+ $('#workLink').setAttribute('aria-current',todo?'false':'page')
+ $('#todoLink').setAttribute('aria-current',todo?'page':'false')
+ $('h1').textContent=todo?'需求与待办':'工作交接'
+ document.title=$('h1').textContent+' · '+context.project+' · Dragon Memory'
+ if(todo){
+  const count=i=>all.filter(todoViews[i][1]).length
+  $('#numbers').textContent=count(1)+' 项推进 · '+count(2)+' 项待确认 · '+count(3)+' 项等待 · '+count(4)+' 个想法'
+  if(key){
+   $('#prio').value='';$('#todoSearch').value=''
+   selected=all.some(t=>t.k===key&&todoViews[5][1](t))?5:0
+  }
+  drawTodos(key)
+ }else{
+  $('#numbers').textContent=now.length+' 项工作　/　'+sessions.filter(s=>s!=='未标记').length+' 个已标记会话　/　'+items.length+' 次记录'
+  if(key){tab=0;$('#search').value='';$('#who').value=''}
+  draw(key)
+ }
+ const target=key&&[...(todo?$('#agendaList'):$('#cards')).children].find(a=>a.dataset[todo?'todo':'work']===key)
+ if(target){
+  target.classList.add('jump');target.querySelector('details').open=true
+  target.scrollIntoView({block:'center'})
+ }else window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route)
+route()
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+// Optional offline UI checks. Uses a developer-provided Playwright and browser.
+import {createRequire} from 'node:module'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import {fixture,sandbox,dist,work} from './fixture.mjs'
+const {chromium}=createRequire(import.meta.url)('playwright')
+const browser=await chromium.launch({headless:true,channel:process.env.DM_BROWSER||'msedge',args:['--disable-background-networking']})
+try{
+ const errors=[],requests=[]
+ for(const [width,height] of [[1366,850],[390,844],[320,700]]){
+  const context=await browser.newContext({viewport:{width,height},offline:true})
+  const page=await context.newPage()
+  // Keep the system clipboard untouched. On small screens exercise manual copying.
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+   async writeText(text){if(innerWidth<500)throw Error('copy denied');window.testCopy=text}
+  }}))
+  page.setDefaultTimeout(3200)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>{if(!r.url().startsWith('file:'))requests.push(r.url())})
+  const visible=async selector=>page.locator(selector).isVisible()
+  const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width)
+  const copyHandoff=async()=>{
+   await page.locator('#last .export').click()
+   await page.waitForFunction(()=>document.querySelector('#last textarea')||document.querySelector('#last .export')?.textContent==='已复制交接')
+   return page.evaluate(()=>document.querySelector('#last textarea')?.value??window.testCopy)
+  }
+  const guide=pathToFileURL(join(dist,'01-开始使用.html')).href
+  const demo=pathToFileURL(join(dist,'Demo.html')).href
+  await page.goto(guide)
+  await noOverflow()
+  if(process.env.DM_SHOTS)await page.screenshot({path:join(process.env.DM_SHOTS,'intro-'+width+'.png'),fullPage:true})
+  assert.equal(await page.locator('.prompt button').count(),2)
+  for(const prompt of await page.locator('.prompt').all()){
+   const phrase=await prompt.locator('span').textContent()
+   await prompt.locator('button').click()
+   assert.equal(await page.evaluate(()=>window.testCopy||getSelection().toString()),phrase)
+  }
+  for(const details of await page.locator('aside details').all())await details.locator('summary').click()
+  assert.match(await page.locator('#recovery').innerText(),/Check\.cmd[\s\S]*Recover\.cmd[\s\S]*空文件夹/)
+  await noOverflow()
+  await page.locator('.demo').click()
+  await page.waitForURL(demo)
+  await page.locator('.local a').click()
+  await page.waitForURL(guide)
+  const sample=sandbox('新项目 '+width)
+  try{
+   const live=fixture(sample.root)
+   live.setup('install')
+   await page.goto(pathToFileURL(join(live.data,'board.html')).href)
+   assert.ok(await visible('.empty'))
+   assert.match(await page.locator('#last').innerText(),/第一条记录/)
+   assert.equal(await page.locator('.local a').count(),0)
+   await noOverflow()
+   live.cli('put startup new',work)
+   await page.reload()
+   assert.equal(await page.locator('#cards article').count(),1)
+   assert.ok((await page.locator('#last').innerText()).includes(work.next))
+   await noOverflow()
+  }finally{sample.dispose()}
+  await page.goto(demo)
+  assert.equal(await page.locator('#cards article').count(),3)
+  assert.match(await page.locator('#last').innerText(),/中文文件名/)
+  await noOverflow()
+  if(process.env.DM_SHOTS)await page.screenshot({path:join(process.env.DM_SHOTS,'board-'+width+'.png'),fullPage:true})
+  assert.match(await copyHandoff(),/中文路径还没有验证/)
+  await page.locator('#search').fill('手机')
+  assert.match(await copyHandoff(),/preview@/)
+  await page.locator('#search').fill('')
+  await page.locator('nav button').last().click()
+  assert.equal(await page.locator('#cards article').count(),4)
+  assert.equal(await page.locator('#last .export').count(),0)
+  await page.locator('#search').fill('核对生成文件名的逻辑')
+  assert.match(await page.locator('#last').innerText(),/历史版本/)
+  assert.equal(await page.locator('#last .export').count(),0)
+  await page.locator('#search').fill('路径')
+  assert.equal(await page.locator('#cards article').count(),1)
+  await page.locator('#search').fill('')
+  await page.locator('#who').selectOption({index:1})
+  assert.equal(await page.locator('#cards article').count(),2)
+  await page.locator('#todoLink').click()
+  await page.locator('#agenda').waitFor()
+  await noOverflow()
+  if(process.env.DM_SHOTS)await page.screenshot({path:join(process.env.DM_SHOTS,'tasks-'+width+'.png'),fullPage:true})
+  await page.locator('#prio').selectOption('高')
+  assert.equal(await page.locator('#agendaList article').count(),1)
+  await page.locator('#agendaList details summary').click()
+  await page.locator('#agendaList .bar button').click()
+  await page.locator('#draftText').fill('先保留这行草稿')
+  await page.locator('#compose').click()
+  assert.equal(await page.locator('#draftText').inputValue(),'先保留这行草稿')
+  assert.match(await page.locator('#draftHint').innerText(),/保留当前草稿/)
+  await page.locator('#agendaList details a').click()
+  await page.locator('article.jump[data-work="export-images"] details[open]').waitFor()
+  await noOverflow()
+  await page.locator('article.jump .connections').click()
+  await page.locator('article.jump[data-todo="verify-export"]').waitFor()
+  assert.equal(await page.locator('#prio').inputValue(),'')
+  await page.locator('#todoFilters button').filter({hasText:'待确认'}).click()
+  assert.match(await page.locator('#last').innerText(),/选定手机预览布局/)
+  const gallery=page.locator('article[data-todo="gallery"]')
+  await gallery.locator('summary').click()
+  await gallery.locator('details a').click()
+  await page.locator('article.jump[data-work="preview"] details[open]').waitFor()
+  assert.match(await page.locator('#last').innerText(),/手机端的照片预览/)
+  const copied=await copyHandoff()
+  assert.match(copied,/preview@/)
+  assert.match(copied,/单列大图，还是双列缩略图/)
+  assert.doesNotMatch(copied,/export-images@/)
+  await noOverflow()
+  await context.close()
+  console.log('PASS',width,'guide, prompt copy, empty, first record, resume, session filters, draft, navigation')
+ }
+ assert.deepEqual(errors,[])
+ assert.deepEqual(requests,[])
+ console.log('PASS no page errors or network requests')
+}finally{await browser.close()}

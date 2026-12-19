@@ -1,0 +1,34 @@
+name: Dragon Memory tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Node 24
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - name: Check public files and release metadata
+        run: node --no-warnings test/check-release.mjs --source
+      - name: Test installation, handoffs and recovery
+        run: node --no-warnings --test --test-concurrency=1 test/core.test.mjs test/recovery.test.mjs
+      - name: Rebuild the fictional example
+        run: node --no-warnings test/demo.mjs
+      - name: Check for drift in the demo
+        run: git diff --exit-code --quiet -- Demo.html
